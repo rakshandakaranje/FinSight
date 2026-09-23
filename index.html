@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSight | TVM Calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f6fed'/%3E%3Cpath d='M6 16l4-5 3 3 5-7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/katex/dist/katex.min.css">
+<style>
+  :root{
+    --navy-950:#0a0e1a;
+    --navy-900:#0e1424;
+    --navy-800:#151d33;
+    --navy-700:#1c2540;
+    --sidebar-text:#8e97b8;
+    --sidebar-text-active:#ffffff;
+
+    --accent:#2f6fed;
+    --accent-dark:#1d4ed8;
+    --accent-soft:#eaf1fe;
+    --success:#0ea472;
+    --success-soft:#e5f7f0;
+    --danger:#e0384c;
+    --danger-soft:#fdecee;
+    --warn:#c2760a;
+
+    --bg:#f2f4f9;
+    --surface:#ffffff;
+    --surface-2:#f7f8fc;
+    --border:#e6e9f2;
+    --border-strong:#d7dcea;
+
+    --text:#111729;
+    --text-dim:#657088;
+    --text-faint:#9aa2b8;
+
+    --radius-lg:18px;
+    --radius-md:12px;
+    --radius-sm:8px;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.04);
+    --shadow-md:0 12px 28px -12px rgba(16,24,40,.16), 0 2px 6px rgba(16,24,40,.05);
+    --font:'Segoe UI',-apple-system,BlinkMacSystemFont,system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+  h1,h2,h3{font-family:var(--font);}
+  ::selection{background:var(--accent-soft);color:var(--accent-dark);}
+
+  /* ============ APP SHELL ============ */
+  .app-shell{display:flex;min-height:100vh;}
+
+  /* ---- Sidebar ---- */
+  .sidebar{
+    width:264px;
+    flex-shrink:0;
+    background:linear-gradient(195deg,var(--navy-900) 0%,var(--navy-950) 100%);
+    color:var(--sidebar-text);
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    z-index:20;
+    border-right:1px solid rgba(255,255,255,.04);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:24px 22px 20px;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .brand-mark{
+    width:38px;height:38px;flex-shrink:0;
+    border-radius:11px;
+    background:linear-gradient(135deg,var(--accent),#63a1ff);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;font-size:1.05rem;
+    box-shadow:0 6px 16px -4px rgba(47,111,237,.6);
+  }
+  .brand-name{color:#fff;font-weight:800;font-size:1.05rem;letter-spacing:.2px;line-height:1.2;}
+  .brand-sub{font-size:.72rem;color:var(--sidebar-text);letter-spacing:.4px;text-transform:uppercase;font-weight:600;}
+
+  nav.tabs{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:16px 14px;
+    flex:1;
+  }
+  nav.tabs .nav-heading{
+    font-size:.7rem;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:var(--text-faint);
+    font-weight:700;
+    padding:8px 10px 8px;
+  }
+  nav.tabs button{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--sidebar-text);
+    padding:11px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:.89rem;
+    font-weight:600;
+    font-family:var(--font);
+    transition:.15s ease;
+  }
+  nav.tabs button svg{width:18px;height:18px;flex-shrink:0;opacity:.85;}
+  nav.tabs button:hover{background:rgba(255,255,255,.06);color:#fff;}
+  nav.tabs button.active{
+    background:linear-gradient(135deg,var(--accent),#3f7cf0);
+    color:#fff;
+    box-shadow:0 6px 16px -6px rgba(47,111,237,.65);
+  }
+  nav.tabs button.active svg{opacity:1;}
+
+  .sidebar-footer{
+    padding:16px 22px 20px;
+    border-top:1px solid rgba(255,255,255,.06);
+    font-size:.72rem;
+    color:var(--text-faint);
+    line-height:1.5;
+  }
+  .sidebar-footer strong{color:var(--sidebar-text);display:block;font-size:.78rem;margin-bottom:2px;}
+
+  /* ---- Main area ---- */
+  .main-area{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:18px 32px;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .topbar-title{font-size:1.05rem;font-weight:800;letter-spacing:.1px;}
+  .topbar-title span{color:var(--text-dim);font-weight:600;}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--success-soft);color:var(--success);
+    padding:7px 13px;border-radius:999px;
+    font-size:.76rem;font-weight:700;
+    border:1px solid rgba(14,164,114,.18);
+  }
+  .status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(14,164,114,.18);}
+
+  .content{
+    padding:28px 32px 60px;
+    max-width:1180px;
+    width:100%;
+    margin:0 auto;
+  }
+
+  .hidden{display:none !important;}
+
+  /* ============ CALCULATOR SECTIONS ============ */
+  .tab-panel .section-head{
+    margin-bottom:20px;
+  }
+  .section-head .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--accent);background:var(--accent-soft);
+    padding:5px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  .section-head h2{margin:0 0 6px;font-size:1.5rem;font-weight:800;color:var(--text);}
+  .section-head .formula{
+    color:var(--text);font-size:1rem;
+    background:var(--surface-2);border:1px solid var(--border);
+    display:inline-block;max-width:100%;overflow-x:auto;
+    padding:10px 18px;border-radius:10px;
+  }
+  .section-head .formula .katex-display{margin:0;}
+  .section-head .formula-note{
+    display:block;margin-top:8px;
+    color:var(--text-faint);font-size:.78rem;font-weight:600;
+  }
+
+  .calc-layout{
+    display:grid;
+    grid-template-columns:1.35fr 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-sm);
+    padding:26px;
+  }
+  .panel-title{
+    display:flex;align-items:center;gap:9px;
+    font-size:.95rem;font-weight:800;color:var(--text);
+    margin:0 0 18px;
+  }
+  .panel-title .icon-badge{
+    width:30px;height:30px;border-radius:9px;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .panel-title .icon-badge svg{width:16px;height:16px;}
+  .panel.results-panel .icon-badge{background:var(--success-soft);color:var(--success);}
+
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:18px;
+  }
+  .field{display:flex;flex-direction:column;gap:7px;}
+  .field label{font-size:.78rem;color:var(--text-dim);font-weight:700;letter-spacing:.1px;}
+  .field select{
+    width:100%;
+    background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23657088' stroke-width='1.6'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;
+    background-size:16px;
+    appearance:none;-webkit-appearance:none;-moz-appearance:none;
+    border:1px solid var(--border-strong);
+    color:var(--text);
+    padding:11px 34px 11px 13px;
+    border-radius:var(--radius-sm);
+    font-size:.92rem;
+    font-family:var(--font);
+    outline:none;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.14);}
+
+  .input-wrap{position:relative;}
+  .input-wrap input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border-strong);
+    color:var(--text);
+    padding:11px 13px;
+    border-radius:var(--radius-sm);
+    font-size:.95rem;
+    font-family:var(--font);
+    outline:none;
+    transition:.15s;
+  }
+  .input-wrap.money input{padding-left:32px;}
+  .input-wrap.percent input{padding-right:32px;}
+  .input-wrap .adorn{
+    position:absolute;top:50%;transform:translateY(-50%);
+    left:13px;
+    color:var(--text-faint);font-weight:700;font-size:.88rem;
+    pointer-events:none;
+  }
+  .input-wrap .adorn.suffix{left:auto;right:13px;}
+  .input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.14);background:var(--surface);}
+  .input-wrap input.invalid{border-color:var(--danger);background:var(--danger-soft);}
+  .input-wrap input.invalid:focus{box-shadow:0 0 0 3px rgba(224,56,76,.14);}
+  .input-wrap input::placeholder{color:var(--text-faint);}
+
+  .err{display:block;color:var(--danger);font-size:.75rem;font-weight:600;min-height:15px;margin-top:1px;}
+
+  /* segmented control (tenure unit radios) */
+  .segmented{
+    display:inline-flex;
+    background:var(--surface-2);
+    border:1px solid var(--border-strong);
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+    height:42px;
+    align-items:center;
+  }
+  .segmented-option{margin:0;cursor:pointer;}
+  .segmented-option input{position:absolute;opacity:0;width:0;height:0;}
+  .segmented-option span{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:8px 18px;border-radius:999px;
+    font-size:.84rem;font-weight:700;color:var(--text-dim);
+    transition:.15s;
+  }
+  .segmented-option input:checked + span{
+    background:var(--navy-900);color:#fff;
+    box-shadow:var(--shadow-sm);
+  }
+
+  .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+  button.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    color:#fff;
+    border:none;
+    padding:12px 24px;
+    border-radius:var(--radius-sm);
+    font-weight:700;
+    cursor:pointer;
+    font-size:.92rem;
+    font-family:var(--font);
+    box-shadow:0 8px 18px -6px rgba(47,111,237,.55);
+    transition:.15s;
+  }
+  button.primary:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  button.primary:active{transform:translateY(0);}
+  button.secondary{
+    background:var(--surface);
+    color:var(--text-dim);
+    border:1px solid var(--border-strong);
+    padding:12px 20px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-size:.9rem;
+    font-weight:700;
+    font-family:var(--font);
+    transition:.15s;
+  }
+  button.secondary:hover{color:var(--text);border-color:var(--text-faint);background:var(--surface-2);}
+
+  /* ---- Results panel ---- */
+  .results{display:flex;flex-direction:column;}
+  .result-tile{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 4px;border-bottom:1px solid var(--border);
+  }
+  .result-tile:last-child{border-bottom:none;padding-bottom:4px;}
+  .result-tile .label{color:var(--text-dim);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .result-tile .value{font-size:1.3rem;font-weight:800;color:var(--text);white-space:nowrap;}
+  .result-tile.highlight{
+    background:linear-gradient(135deg,var(--accent-soft),#f5f8ff);
+    border:1px solid rgba(47,111,237,.16);
+    border-radius:var(--radius-md);
+    padding:16px 16px;
+    margin-bottom:6px;
+  }
+  .result-tile.highlight .value{color:var(--accent-dark);font-size:1.55rem;}
+  .result-tile.highlight .label{color:var(--accent-dark);opacity:.75;}
+
+  .empty-state{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    gap:10px;padding:34px 12px;color:var(--text-faint);
+  }
+  .empty-state svg{width:34px;height:34px;opacity:.5;}
+  .empty-state p{margin:0;font-size:.85rem;font-weight:600;max-width:220px;line-height:1.5;}
+  .results:not(.hidden) ~ .empty-state{display:none;}
+
+  .hint{color:var(--text-faint);font-size:.78rem;margin-top:16px;line-height:1.5;border-top:1px dashed var(--border);padding-top:14px;}
+
+  /* ---- Understand Your Result ---- */
+  .explain-panel{padding:22px 26px;}
+  .explain-panel .panel-title{margin-bottom:16px;}
+  .explain-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;}
+  .explain-label{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin:0 0 6px;}
+  .explain-col .explain-label:not(:first-child){margin-top:14px;}
+  .explain-text{margin:0 0 4px;font-size:.85rem;color:var(--text-dim);line-height:1.5;}
+  .explain-formula{font-size:.9rem;padding:8px 14px;margin-top:2px;}
+  .where-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .where-list li{font-size:.83rem;color:var(--text-dim);line-height:1.4;}
+  .where-list li strong{color:var(--text);font-weight:800;margin-right:2px;}
+
+  .how-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .how-list li{padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;}
+  .how-line{font-size:.85rem;color:var(--text);font-weight:700;}
+  .how-line strong{color:var(--accent-dark);}
+  .how-desc{margin-top:2px;font-size:.78rem;color:var(--text-dim);line-height:1.4;}
+  .explain-note{margin-top:8px;font-size:.78rem;color:var(--text-faint);font-style:italic;line-height:1.4;}
+  .explain-simple{
+    margin-top:18px;
+    background:linear-gradient(135deg,var(--accent-soft),#f5f8ff);
+    border:1px solid rgba(47,111,237,.16);
+    border-radius:var(--radius-md);
+    padding:13px 16px;
+    font-size:.85rem;
+    font-weight:600;
+    color:var(--accent-dark);
+    line-height:1.5;
+  }
+  @media (max-width:800px){
+    .explain-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---- Full-width result / table panels ---- */
+  .panel.full{margin-top:22px;}
+  .summary-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:14px;
+  }
+  .summary-row .result-tile{
+    border:1px solid var(--border);border-radius:var(--radius-md);
+    padding:16px;flex-direction:column;align-items:flex-start;gap:8px;
+  }
+  .summary-row .result-tile.highlight{background:linear-gradient(135deg,var(--accent-soft),#f5f8ff);}
+  .summary-row .result-tile .value{font-size:1.3rem;}
+
+  table{border-collapse:collapse;width:100%;font-size:.84rem;}
+  thead th{
+    background:var(--surface-2);
+    color:var(--text-dim);
+    text-align:right;
+    font-weight:700;
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    padding:12px 14px;
+    position:sticky;top:0;
+    border-bottom:1px solid var(--border-strong);
+  }
+  thead th:first-child, tbody td:first-child{text-align:center;}
+  tbody td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--border);color:var(--text);}
+  tbody tr:nth-child(even){background:var(--surface-2);}
+  tbody tr:hover{background:var(--accent-soft);}
+  tbody tr.total-row td{font-weight:800;color:var(--accent-dark);border-top:2px solid var(--border-strong);}
+  .table-wrap{
+    max-height:480px;overflow:auto;
+    border:1px solid var(--border);border-radius:var(--radius-md);
+    margin-top:18px;
+    background:var(--surface);
+  }
+
+  /* ---- Scenario bar chart ---- */
+  .bar-row{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+  .bar-row .bar-label{
+    width:52px;font-size:.82rem;color:var(--text-dim);font-weight:800;flex-shrink:0;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    text-align:center;padding:6px 0;
+  }
+  .bar-track{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;overflow:hidden;height:34px;position:relative;}
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--accent),var(--success));
+    display:flex;align-items:center;justify-content:flex-end;
+    padding-right:12px;
+    color:#fff;font-weight:700;font-size:.8rem;white-space:nowrap;
+    border-radius:8px;
+    transition:width .4s ease;
+  }
+
+  footer{text-align:center;color:var(--text-faint);font-size:.76rem;padding:24px 20px 40px;}
+
+  @media (max-width:980px){
+    .calc-layout{grid-template-columns:1fr;}
+  }
+  @media (max-width:800px){
+    .app-shell{flex-direction:column;}
+    .sidebar{
+      width:100%;height:auto;position:relative;
+      flex-direction:row;flex-wrap:wrap;align-items:center;
+      padding:0;
+    }
+    .brand{border-bottom:none;padding:14px 16px;}
+    nav.tabs{flex-direction:row;flex-wrap:wrap;padding:0 12px 14px;}
+    nav.tabs .nav-heading{display:none;}
+    .sidebar-footer{display:none;}
+    .topbar{padding:16px 20px;}
+    .content{padding:20px 16px 40px;}
+  }
+  @media (max-width:520px){
+    .panel{padding:18px;}
+    .field-grid{grid-template-columns:1fr;}
+    .section-head h2{font-size:1.25rem;}
+    .status-pill span.long{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">₹</div>
+      <div>
+        <div class="brand-name">FinSight</div>
+        <div class="brand-sub">TVM Suite</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <div class="nav-heading">Calculators</div>
+      <button data-tab="fv" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="15 6 21 6 21 12"></polyline></svg>
+        <span>Future Value</span>
+      </button>
+      <button data-tab="pv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 7 9 13 13 9 21 18"></polyline><polyline points="21 11 21 18 14 18"></polyline></svg>
+        <span>Present Value</span>
+      </button>
+      <button data-tab="si">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>
+        <span>Simple Interest</span>
+      </button>
+      <button data-tab="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <span>Compound Interest</span>
+      </button>
+      <button data-tab="emi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        <span>EMI Calculator</span>
+      </button>
+      <button data-tab="amort">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+        <span>Amortization</span>
+      </button>
+      <button data-tab="scenario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"></line><line x1="12" y1="20" x2="12" y2="8"></line><line x1="18" y1="20" x2="18" y2="4"></line></svg>
+        <span>Scenario Analysis</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Financial Services Assistant</strong>
+      Time Value of Money Module &middot; v1.0
+    </div>
+  </aside>
+
+  <!-- ============ MAIN AREA ============ -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">FinSight <span>/ Time Value of Money Calculator</span></div>
+      <div class="status-pill"><span class="dot"></span><span class="long">All systems</span> Ready</div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ FUTURE VALUE ============ -->
+      <section class="tab-panel" id="tab-fv">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 1</div>
+          <h2>Future Value Calculator</h2>
+          <div class="formula" id="fv-formula"></div>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="15 6 21 6 21 12"></polyline></svg></span>
+              Investment Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fv-principal">Principal Amount</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="fv-principal" placeholder="100000" min="0" step="any"></div>
+                <span class="err" id="fv-principal-err"></span>
+              </div>
+              <div class="field">
+                <label for="fv-rate">Annual Interest Rate</label>
+                <div class="input-wrap percent"><input type="number" id="fv-rate" placeholder="10" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="fv-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="fv-time">Time Period (Years)</label>
+                <div class="input-wrap"><input type="number" id="fv-time" placeholder="5" min="0" step="any"></div>
+                <span class="err" id="fv-time-err"></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcFV()">Calculate</button>
+              <button class="secondary" onclick="resetPanel('fv')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Results
+            </div>
+            <div class="results hidden" id="fv-results">
+              <div class="result-tile highlight"><div class="label">Future Value</div><div class="value" id="fv-out-fv">-</div></div>
+              <div class="result-tile"><div class="label">Total Growth</div><div class="value" id="fv-out-growth">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="15 6 21 6 21 12"></polyline></svg>
+              <p>Enter the details and click Calculate to see the future value.</p>
+            </div>
+            <div class="hint">Assumes annual compounding of the stated rate over the full time period.</div>
+          </div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">How much a lump sum invested today will grow to after earning a fixed annual return over time.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="fv-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>P</strong> &mdash; Principal / Initial Amount</li>
+                <li><strong>r</strong> &mdash; Annual Interest Rate</li>
+                <li><strong>t</strong> &mdash; Time Period (Years)</li>
+                <li><strong>FV</strong> &mdash; Future Value (the result)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="fv-explain-simple">Calculate to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ PRESENT VALUE ============ -->
+      <section class="tab-panel hidden" id="tab-pv">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 2</div>
+          <h2>Present Value Calculator</h2>
+          <div class="formula" id="pv-formula"></div>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 7 9 13 13 9 21 18"></polyline><polyline points="21 11 21 18 14 18"></polyline></svg></span>
+              Discounting Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="pv-future">Future Value</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="pv-future" placeholder="200000" min="0" step="any"></div>
+                <span class="err" id="pv-future-err"></span>
+              </div>
+              <div class="field">
+                <label for="pv-rate">Discount Rate</label>
+                <div class="input-wrap percent"><input type="number" id="pv-rate" placeholder="10" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="pv-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="pv-time">Time Period (Years)</label>
+                <div class="input-wrap"><input type="number" id="pv-time" placeholder="5" min="0" step="any"></div>
+                <span class="err" id="pv-time-err"></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcPV()">Calculate</button>
+              <button class="secondary" onclick="resetPanel('pv')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Results
+            </div>
+            <div class="results hidden" id="pv-results">
+              <div class="result-tile highlight"><div class="label">Present Value</div><div class="value" id="pv-out-pv">-</div></div>
+              <div class="result-tile"><div class="label">Discount Applied</div><div class="value" id="pv-out-discount">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 7 9 13 13 9 21 18"></polyline><polyline points="21 11 21 18 14 18"></polyline></svg>
+              <p>Enter the details and click Calculate to see the present value.</p>
+            </div>
+            <div class="hint">Discounts a known future amount back to today's value at the given rate.</div>
+          </div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">How much a known future amount is worth in today's money, after discounting it back at a given rate.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="pv-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>FV</strong> &mdash; Future Value (a known future amount)</li>
+                <li><strong>r</strong> &mdash; Discount Rate</li>
+                <li><strong>t</strong> &mdash; Time Period (Years)</li>
+                <li><strong>PV</strong> &mdash; Present Value (the result)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="pv-explain-simple">Calculate to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ SIMPLE INTEREST ============ -->
+      <section class="tab-panel hidden" id="tab-si">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 3</div>
+          <h2>Simple Interest Calculator</h2>
+          <div class="formula" id="si-formula"></div>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg></span>
+              Loan / Deposit Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="si-principal">Principal</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="si-principal" placeholder="50000" min="0" step="any"></div>
+                <span class="err" id="si-principal-err"></span>
+              </div>
+              <div class="field">
+                <label for="si-rate">Interest Rate</label>
+                <div class="input-wrap percent"><input type="number" id="si-rate" placeholder="8" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="si-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="si-time">Time (Years)</label>
+                <div class="input-wrap"><input type="number" id="si-time" placeholder="3" min="0" step="any"></div>
+                <span class="err" id="si-time-err"></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcSI()">Calculate</button>
+              <button class="secondary" onclick="resetPanel('si')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Results
+            </div>
+            <div class="results hidden" id="si-results">
+              <div class="result-tile highlight"><div class="label">Interest Earned</div><div class="value" id="si-out-interest">-</div></div>
+              <div class="result-tile"><div class="label">Maturity Value</div><div class="value" id="si-out-maturity">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>
+              <p>Enter the details and click Calculate to see the interest earned.</p>
+            </div>
+            <div class="hint">Interest is computed on the original principal only, for the full term.</div>
+          </div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">Interest earned on the original principal only, without any compounding.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="si-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>P</strong> &mdash; Principal</li>
+                <li><strong>r</strong> &mdash; Interest Rate</li>
+                <li><strong>t</strong> &mdash; Time Period (Years)</li>
+                <li><strong>SI</strong> &mdash; Simple Interest Earned (the result)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="si-explain-simple">Calculate to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ COMPOUND INTEREST ============ -->
+      <section class="tab-panel hidden" id="tab-ci">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 4</div>
+          <h2>Compound Interest Calculator</h2>
+          <div class="formula" id="ci-formula"></div>
+          <span class="formula-note" id="ci-formula-note">n = compounding periods per year, t = time in years</span>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+              Investment Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="ci-principal">Principal</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="ci-principal" placeholder="50000" min="0" step="any"></div>
+                <span class="err" id="ci-principal-err"></span>
+              </div>
+              <div class="field">
+                <label for="ci-rate">Annual Interest Rate</label>
+                <div class="input-wrap percent"><input type="number" id="ci-rate" placeholder="8" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="ci-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="ci-time">Time (Years)</label>
+                <div class="input-wrap"><input type="number" id="ci-time" placeholder="3" min="0" step="any"></div>
+                <span class="err" id="ci-time-err"></span>
+              </div>
+              <div class="field">
+                <label for="ci-freq">Compounding Frequency</label>
+                <select id="ci-freq">
+                  <option value="1">Annually</option>
+                  <option value="2">Semi-Annually</option>
+                  <option value="4">Quarterly</option>
+                  <option value="12" selected>Monthly</option>
+                  <option value="365">Daily</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcCI()">Calculate</button>
+              <button class="secondary" onclick="resetPanel('ci')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Results
+            </div>
+            <div class="results hidden" id="ci-results">
+              <div class="result-tile highlight"><div class="label">Compound Interest</div><div class="value" id="ci-out-interest">-</div></div>
+              <div class="result-tile"><div class="label">Maturity Value</div><div class="value" id="ci-out-maturity">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline></svg>
+              <p>Enter the details and click Calculate to see the compound growth.</p>
+            </div>
+            <div class="hint">Higher compounding frequency yields marginally higher returns for the same nominal rate.</div>
+          </div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">The amount your investment grows to when interest is added to the balance periodically instead of just on the original principal.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="ci-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>P</strong> &mdash; Principal</li>
+                <li><strong>r</strong> &mdash; Annual Interest Rate</li>
+                <li id="ci-explain-n"><strong>n</strong> &mdash; Compounding Frequency</li>
+                <li><strong>t</strong> &mdash; Time Period (Years)</li>
+                <li><strong>A</strong> &mdash; Maturity Value (the result)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="ci-explain-simple">Calculate to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ EMI ============ -->
+      <section class="tab-panel hidden" id="tab-emi">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 5</div>
+          <h2>EMI Calculator</h2>
+          <div class="formula" id="emi-formula"></div>
+          <span class="formula-note">r = monthly interest rate, n = number of monthly installments</span>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg></span>
+              Loan Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="emi-principal">Loan Amount</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="emi-principal" placeholder="1000000" min="0" step="any"></div>
+                <span class="err" id="emi-principal-err"></span>
+              </div>
+              <div class="field">
+                <label for="emi-rate">Annual Interest Rate</label>
+                <div class="input-wrap percent"><input type="number" id="emi-rate" placeholder="9" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="emi-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="emi-tenure">Loan Tenure</label>
+                <div class="input-wrap"><input type="number" id="emi-tenure" placeholder="20" min="0" step="any"></div>
+                <span class="err" id="emi-tenure-err"></span>
+              </div>
+              <div class="field">
+                <label>Tenure Unit</label>
+                <div class="segmented">
+                  <label class="segmented-option"><input type="radio" name="emi-unit" value="years" checked><span>Years</span></label>
+                  <label class="segmented-option"><input type="radio" name="emi-unit" value="months"><span>Months</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcEMI()">Calculate</button>
+              <button class="secondary" onclick="resetPanel('emi')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Results
+            </div>
+            <div class="results hidden" id="emi-results">
+              <div class="result-tile highlight"><div class="label">Monthly EMI</div><div class="value" id="emi-out-emi">-</div></div>
+              <div class="result-tile"><div class="label">Total Payment</div><div class="value" id="emi-out-total">-</div></div>
+              <div class="result-tile"><div class="label">Total Interest Payable</div><div class="value" id="emi-out-interest">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+              <p>Enter the loan details and click Calculate to see the EMI breakdown.</p>
+            </div>
+            <div class="hint">Uses the standard reducing-balance EMI formula on the monthly interest rate.</div>
+          </div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">The fixed monthly payment required to fully repay a loan, including interest, over its tenure.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="emi-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>P</strong> &mdash; Loan Amount</li>
+                <li><strong>r</strong> &mdash; Monthly Interest Rate</li>
+                <li><strong>n</strong> &mdash; Total Number of Monthly Payments</li>
+                <li><strong>EMI</strong> &mdash; Equated Monthly Instalment (the result)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="emi-explain-simple">Calculate to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ AMORTIZATION ============ -->
+      <section class="tab-panel hidden" id="tab-amort">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 6</div>
+          <h2>Loan Amortization Schedule</h2>
+          <div class="formula" id="amort-formula"></div>
+          <span class="formula-note">Monthly Interest Rate = Annual Interest Rate &divide; 12</span>
+        </div>
+        <div class="calc-layout">
+          <div class="panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg></span>
+              Loan Details
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="am-principal">Loan Amount</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="am-principal" placeholder="500000" min="0" step="any"></div>
+                <span class="err" id="am-principal-err"></span>
+              </div>
+              <div class="field">
+                <label for="am-rate">Annual Interest Rate</label>
+                <div class="input-wrap percent"><input type="number" id="am-rate" placeholder="9" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="am-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="am-tenure">Loan Tenure</label>
+                <div class="input-wrap"><input type="number" id="am-tenure" placeholder="5" min="0" step="any"></div>
+                <span class="err" id="am-tenure-err"></span>
+              </div>
+              <div class="field">
+                <label>Tenure Unit</label>
+                <div class="segmented">
+                  <label class="segmented-option"><input type="radio" name="am-unit" value="years" checked><span>Years</span></label>
+                  <label class="segmented-option"><input type="radio" name="am-unit" value="months"><span>Months</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="calcAmort()">Generate Schedule</button>
+              <button class="secondary" onclick="resetPanel('amort')">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-title">
+              <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              Summary
+            </div>
+            <div class="results hidden" id="amort-summary">
+              <div class="result-tile highlight"><div class="label">Monthly EMI</div><div class="value" id="am-out-emi">-</div></div>
+              <div class="result-tile"><div class="label">Total Interest</div><div class="value" id="am-out-interest">-</div></div>
+              <div class="result-tile"><div class="label">Total Payment</div><div class="value" id="am-out-total">-</div></div>
+            </div>
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+              <p>Generate the schedule to see the EMI summary and full monthly breakup.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel full table-wrap hidden" id="amort-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Month</th><th>Opening Balance</th><th>Interest</th><th>Principal Repaid</th><th>EMI</th><th>Closing Balance</th></tr>
+            </thead>
+            <tbody id="amort-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">How each monthly EMI is divided into interest and principal, and how the remaining loan balance reduces every month.</p>
+              <div class="explain-label">How It Works</div>
+              <ul class="how-list">
+                <li>
+                  <div class="how-line"><strong>Interest</strong> = Opening Balance &times; Monthly Interest Rate</div>
+                  <div class="how-desc">Interest is calculated on the remaining loan balance.</div>
+                </li>
+                <li>
+                  <div class="how-line"><strong>Principal Repaid</strong> = EMI &minus; Interest</div>
+                  <div class="how-desc">The remaining part of the EMI reduces the actual loan amount.</div>
+                </li>
+                <li>
+                  <div class="how-line"><strong>Closing Balance</strong> = Opening Balance &minus; Principal Repaid</div>
+                  <div class="how-desc">This is the loan amount remaining after the monthly payment.</div>
+                </li>
+              </ul>
+              <div class="explain-note">The closing balance becomes the next month's opening balance.</div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>Opening Balance</strong> &mdash; Loan remaining at the start of the month</li>
+                <li><strong>Monthly Interest Rate</strong> &mdash; Annual Interest Rate &divide; 12</li>
+                <li><strong>EMI</strong> &mdash; Equated Monthly Instalment</li>
+                <li><strong>Interest</strong> &mdash; Interest charged for the month</li>
+                <li><strong>Principal Repaid</strong> &mdash; Amount of EMI that reduces the loan</li>
+                <li><strong>Closing Balance</strong> &mdash; Loan remaining after the payment</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="amort-explain-simple">Generate the schedule to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+      <!-- ============ SCENARIO ANALYSIS ============ -->
+      <section class="tab-panel hidden" id="tab-scenario">
+        <div class="section-head">
+          <div class="eyebrow">Calculator 7</div>
+          <h2>Scenario Analysis</h2>
+          <div class="formula" id="sc-formula"></div>
+          <span class="formula-note">Compared across 8%, 10%, 12% and 15% interest rates</span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg></span>
+            Loan Details
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="sc-amount">Loan Amount</label>
+              <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="sc-amount" placeholder="500000" min="0" step="any"></div>
+              <span class="err" id="sc-amount-err"></span>
+            </div>
+            <div class="field">
+              <label for="sc-time">Loan Tenure (Years)</label>
+              <div class="input-wrap"><input type="number" id="sc-time" placeholder="5" min="0" step="any"></div>
+              <span class="err" id="sc-time-err"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" onclick="calcScenario()">Compare</button>
+            <button class="secondary" onclick="resetPanel('scenario')">Reset</button>
+          </div>
+        </div>
+
+        <div class="panel full table-wrap hidden" id="sc-table-wrap" style="max-height:none;">
+          <table>
+            <thead id="sc-thead"></thead>
+            <tbody id="sc-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel full" id="sc-chart-panel" style="display:none;">
+          <div class="panel-title">
+            <span class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"></line><line x1="12" y1="20" x2="12" y2="8"></line><line x1="18" y1="20" x2="18" y2="4"></line></svg></span>
+            Visual Comparison
+          </div>
+          <div id="sc-chart"></div>
+        </div>
+
+        <div class="panel full explain-panel">
+          <div class="panel-title">💡 Understand Your Result</div>
+          <div class="explain-grid">
+            <div class="explain-col">
+              <div class="explain-label">What are we calculating?</div>
+              <p class="explain-text">How the EMI and total interest for the same loan change under four different annual interest rates.</p>
+              <div class="explain-label">Formula Used</div>
+              <div class="formula explain-formula" id="sc-explain-formula"></div>
+            </div>
+            <div class="explain-col">
+              <div class="explain-label">Where</div>
+              <ul class="where-list">
+                <li><strong>P</strong> &mdash; Loan Amount</li>
+                <li><strong>r</strong> &mdash; Monthly Interest Rate (from each annual rate)</li>
+                <li><strong>n</strong> &mdash; Total Number of Monthly Payments</li>
+                <li><strong>EMI</strong> &mdash; Equated Monthly Instalment</li>
+              </ul>
+            </div>
+          </div>
+          <div class="explain-simple" id="sc-explain-simple">Compare to see what this result means in plain terms.</div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>Time Value of Money Calculator &mdash; built for the Financial Services Assistance Application</footer>
+  </div>
+</div>
+
+<script src="vendor/katex/dist/katex.min.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const fmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+function money(n){ return '₹ ' + fmt.format(n); }
+
+function setError(id, msg){
+  const errEl = document.getElementById(id + '-err');
+  const inputEl = document.getElementById(id);
+  if(errEl) errEl.textContent = msg || '';
+  if(inputEl) inputEl.classList.toggle('invalid', !!msg);
+}
+
+/**
+ * Reads a numeric field, validates it, and writes/clears its error message.
+ * Returns the parsed number, or null if invalid.
+ */
+function readNumber(id, {label, min = 0, allowZero = true, max = null, integer = false} = {}){
+  const el = document.getElementById(id);
+  const raw = el.value.trim();
+  if(raw === ''){ setError(id, (label || 'This field') + ' is required.'); return null; }
+  const val = Number(raw);
+  if(!isFinite(val)){ setError(id, 'Enter a valid number.'); return null; }
+  if(integer && !Number.isInteger(val)){ setError(id, 'Must be a whole number.'); return null; }
+  if(allowZero ? val < min : val <= min){ setError(id, `Must be greater than ${allowZero ? 'or equal to ' : ''}${min}.`); return null; }
+  if(max !== null && val > max){ setError(id, `Must be ${max} or less.`); return null; }
+  setError(id, '');
+  return val;
+}
+
+function clearErrors(prefix){
+  document.querySelectorAll(`[id^="${prefix}-"][id$="-err"]`).forEach(el => el.textContent = '');
+  document.querySelectorAll(`#tab-${prefix} input`).forEach(el => el.classList.remove('invalid'));
+}
+
+function resetPanel(prefix){
+  document.querySelectorAll(`#tab-${prefix} input[type="number"]`).forEach(el => el.value = '');
+  clearErrors(prefix);
+  const results = document.getElementById(prefix + '-results') || document.getElementById(prefix + '-summary');
+  if(results) results.classList.add('hidden');
+  const tableWrap = document.getElementById(prefix + '-table-wrap') || document.getElementById('amort-table-wrap');
+  if(prefix === 'amort'){ document.getElementById('amort-table-wrap').classList.add('hidden'); document.getElementById('amort-tbody').innerHTML=''; }
+  if(prefix === 'scenario'){
+    document.getElementById('sc-table-wrap').classList.add('hidden');
+    document.getElementById('sc-tbody').innerHTML='';
+    document.getElementById('sc-thead').innerHTML='';
+    document.getElementById('sc-chart').innerHTML='';
+    document.getElementById('sc-chart-panel').style.display='none';
+  }
+  const explainId = prefix === 'scenario' ? 'sc-explain-simple' : prefix + '-explain-simple';
+  const explainEl = document.getElementById(explainId);
+  if(explainEl) explainEl.textContent = EXPLAIN_PLACEHOLDER[prefix] || 'Calculate to see what this result means in plain terms.';
+}
+
+/* ---------- tab navigation ---------- */
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+});
+
+/* ---------- 1. Future Value ---------- */
+function calcFV(){
+  const p = readNumber('fv-principal', {label:'Principal', allowZero:false, min:0});
+  const r = readNumber('fv-rate', {label:'Interest rate', min:0, max:1000});
+  const t = readNumber('fv-time', {label:'Time period', min:0, max:200});
+  if(p === null || r === null || t === null){
+    document.getElementById('fv-results').classList.add('hidden');
+    document.getElementById('fv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.fv;
+    return;
+  }
+  const fv = p * Math.pow(1 + r/100, t);
+  document.getElementById('fv-out-fv').textContent = money(fv);
+  document.getElementById('fv-out-growth').textContent = money(fv - p);
+  document.getElementById('fv-results').classList.remove('hidden');
+  document.getElementById('fv-explain-simple').textContent =
+    `${money(p)} invested today grows to ${money(fv)} after ${t} year(s) at ${r}% annual return.`;
+}
+
+/* ---------- 2. Present Value ---------- */
+function calcPV(){
+  const fv = readNumber('pv-future', {label:'Future value', allowZero:false, min:0});
+  const r = readNumber('pv-rate', {label:'Discount rate', min:0, max:1000});
+  const t = readNumber('pv-time', {label:'Time period', min:0, max:200});
+  if(fv === null || r === null || t === null){
+    document.getElementById('pv-results').classList.add('hidden');
+    document.getElementById('pv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.pv;
+    return;
+  }
+  const pv = fv / Math.pow(1 + r/100, t);
+  document.getElementById('pv-out-pv').textContent = money(pv);
+  document.getElementById('pv-out-discount').textContent = money(fv - pv);
+  document.getElementById('pv-results').classList.remove('hidden');
+  document.getElementById('pv-explain-simple').textContent =
+    `Receiving ${money(fv)} after ${t} year(s) is worth ${money(pv)} today at a ${r}% discount rate.`;
+}
+
+/* ---------- 3. Simple Interest ---------- */
+function calcSI(){
+  const p = readNumber('si-principal', {label:'Principal', allowZero:false, min:0});
+  const r = readNumber('si-rate', {label:'Interest rate', min:0, max:1000});
+  const t = readNumber('si-time', {label:'Time', min:0, max:200});
+  if(p === null || r === null || t === null){
+    document.getElementById('si-results').classList.add('hidden');
+    document.getElementById('si-explain-simple').textContent = EXPLAIN_PLACEHOLDER.si;
+    return;
+  }
+  const si = (p * r * t) / 100;
+  document.getElementById('si-out-interest').textContent = money(si);
+  document.getElementById('si-out-maturity').textContent = money(p + si);
+  document.getElementById('si-results').classList.remove('hidden');
+  document.getElementById('si-explain-simple').textContent =
+    `${money(p)} earns ${money(si)} as simple interest over ${t} year(s), growing to ${money(p + si)} in total.`;
+}
+
+/* ---------- 4. Compound Interest ---------- */
+function calcCI(){
+  const p = readNumber('ci-principal', {label:'Principal', allowZero:false, min:0});
+  const r = readNumber('ci-rate', {label:'Interest rate', min:0, max:1000});
+  const t = readNumber('ci-time', {label:'Time', min:0, max:200});
+  const n = Number(document.getElementById('ci-freq').value);
+  if(p === null || r === null || t === null){
+    document.getElementById('ci-results').classList.add('hidden');
+    document.getElementById('ci-explain-simple').textContent = EXPLAIN_PLACEHOLDER.ci;
+    return;
+  }
+  const maturity = p * Math.pow(1 + r/(100*n), n*t);
+  const ci = maturity - p;
+  document.getElementById('ci-out-interest').textContent = money(ci);
+  document.getElementById('ci-out-maturity').textContent = money(maturity);
+  document.getElementById('ci-results').classList.remove('hidden');
+  document.getElementById('ci-explain-simple').textContent =
+    `Your investment of ${money(p)} grows to ${money(maturity)} after earning compound interest for ${t} year(s), compounded ${freqLabel(n)}.`;
+}
+
+/* ---------- shared EMI math ---------- */
+function computeEmi(principal, annualRatePct, months){
+  const r = annualRatePct / 12 / 100;
+  if(r === 0) return principal / months;
+  const factor = Math.pow(1 + r, months);
+  return (principal * r * factor) / (factor - 1);
+}
+
+/* ---------- 5. EMI ---------- */
+function calcEMI(){
+  const p = readNumber('emi-principal', {label:'Loan amount', allowZero:false, min:0});
+  const r = readNumber('emi-rate', {label:'Interest rate', min:0, max:1000});
+  const tenureRaw = readNumber('emi-tenure', {label:'Loan tenure', allowZero:false, min:0, max:600});
+  if(p === null || r === null || tenureRaw === null){
+    document.getElementById('emi-results').classList.add('hidden');
+    document.getElementById('emi-explain-simple').textContent = EXPLAIN_PLACEHOLDER.emi;
+    return;
+  }
+  const unit = document.querySelector('input[name="emi-unit"]:checked').value;
+  const months = unit === 'years' ? Math.round(tenureRaw * 12) : Math.round(tenureRaw);
+  const emi = computeEmi(p, r, months);
+  const total = emi * months;
+  document.getElementById('emi-out-emi').textContent = money(emi);
+  document.getElementById('emi-out-total').textContent = money(total);
+  document.getElementById('emi-out-interest').textContent = money(total - p);
+  document.getElementById('emi-results').classList.remove('hidden');
+  document.getElementById('emi-explain-simple').textContent =
+    `A loan of ${money(p)} repaid over ${months} month(s) needs an EMI of ${money(emi)}, totaling ${money(total)} with ${money(total - p)} paid as interest.`;
+}
+
+/* ---------- 6. Amortization ---------- */
+function calcAmort(){
+  const p = readNumber('am-principal', {label:'Loan amount', allowZero:false, min:0});
+  const r = readNumber('am-rate', {label:'Interest rate', min:0, max:1000});
+  const tenureRaw = readNumber('am-tenure', {label:'Loan tenure', allowZero:false, min:0, max:600});
+  if(p === null || r === null || tenureRaw === null){
+    document.getElementById('amort-summary').classList.add('hidden');
+    document.getElementById('amort-table-wrap').classList.add('hidden');
+    document.getElementById('amort-explain-simple').textContent = EXPLAIN_PLACEHOLDER.amort;
+    return;
+  }
+  const unit = document.querySelector('input[name="am-unit"]:checked').value;
+  const months = unit === 'years' ? Math.round(tenureRaw * 12) : Math.round(tenureRaw);
+  const monthlyRate = r / 12 / 100;
+  const emi = computeEmi(p, r, months);
+
+  let balance = p;
+  let totalInterest = 0;
+  const rows = [];
+  for(let m = 1; m <= months; m++){
+    const opening = balance;
+    const interest = opening * monthlyRate;
+    let principalPaid = emi - interest;
+    let emiThisMonth = emi;
+    if(m === months || principalPaid > opening){
+      principalPaid = opening;
+      emiThisMonth = opening + interest;
+    }
+    const closing = Math.max(opening - principalPaid, 0);
+    totalInterest += interest;
+    rows.push({m, opening, interest, principalPaid, emi: emiThisMonth, closing});
+    balance = closing;
+  }
+
+  document.getElementById('am-out-emi').textContent = money(emi);
+  document.getElementById('am-out-interest').textContent = money(totalInterest);
+  document.getElementById('am-out-total').textContent = money(p + totalInterest);
+  document.getElementById('amort-summary').classList.remove('hidden');
+
+  const tbody = document.getElementById('amort-tbody');
+  tbody.innerHTML = rows.map(row => `
+    <tr>
+      <td>${row.m}</td>
+      <td>${money(row.opening)}</td>
+      <td>${money(row.interest)}</td>
+      <td>${money(row.principalPaid)}</td>
+      <td>${money(row.emi)}</td>
+      <td>${money(row.closing)}</td>
+    </tr>`).join('');
+  document.getElementById('amort-table-wrap').classList.remove('hidden');
+  document.getElementById('amort-explain-simple').textContent =
+    `Your loan of ${money(p)} is fully repaid in ${months} month(s), with ${money(totalInterest)} paid in interest overall.`;
+}
+
+/* ---------- 7. Scenario Analysis ---------- */
+const SCENARIO_RATES = [8, 10, 12, 15];
+
+function calcScenario(){
+  const amount = readNumber('sc-amount', {label:'Loan amount', allowZero:false, min:0});
+  const years = readNumber('sc-time', {label:'Loan tenure', allowZero:false, min:0, max:100});
+  if(amount === null || years === null){
+    document.getElementById('sc-table-wrap').classList.add('hidden');
+    document.getElementById('sc-chart').innerHTML = '';
+    document.getElementById('sc-explain-simple').textContent = EXPLAIN_PLACEHOLDER.scenario;
+    return;
+  }
+
+  const thead = document.getElementById('sc-thead');
+  const tbody = document.getElementById('sc-tbody');
+  const chart = document.getElementById('sc-chart');
+
+  thead.innerHTML = `<tr><th>Interest Rate</th><th>Monthly EMI</th><th>Total Payment</th><th>Total Interest</th></tr>`;
+  const months = Math.round(years * 12);
+  const results = SCENARIO_RATES.map(rate => {
+    const emi = computeEmi(amount, rate, months);
+    const total = emi * months;
+    return {rate, emi, total, interest: total - amount};
+  });
+  tbody.innerHTML = results.map(r => `
+    <tr><td>${r.rate}%</td><td>${money(r.emi)}</td><td>${money(r.total)}</td><td>${money(r.interest)}</td></tr>
+  `).join('');
+  const maxVal = Math.max(...results.map(r => r.emi));
+  const barData = results.map(r => ({label: r.rate + '%', value: r.emi}));
+  const values = results.map(r => r.emi);
+  document.getElementById('sc-explain-simple').textContent =
+    `At the compared rates, the EMI for a ${money(amount)} loan ranges between ${money(Math.min(...values))} and ${money(Math.max(...values))} per month.`;
+
+  chart.innerHTML = barData.map(b => `
+    <div class="bar-row">
+      <div class="bar-label">${b.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.max((b.value / maxVal) * 100, 4)}%">${money(b.value)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('sc-table-wrap').classList.remove('hidden');
+  document.getElementById('sc-chart-panel').style.display = '';
+}
+
+/* ---------- formula rendering (KaTeX) ---------- */
+const FORMULAS = {
+  fv: 'FV = P\\left(1+\\dfrac{r}{100}\\right)^{t}',
+  pv: 'PV = \\dfrac{FV}{\\left(1+\\dfrac{r}{100}\\right)^{t}}',
+  si: 'SI = \\dfrac{P \\times r \\times t}{100}',
+  ciGeneral: 'A = P\\left(1+\\dfrac{r}{n}\\right)^{nt}',
+  ciAnnual: 'A = P\\left(1+r\\right)^{t}',
+  emi: 'EMI = P \\times \\dfrac{r(1+r)^{n}}{(1+r)^{n}-1}',
+  amort: '\\begin{aligned} \\text{Interest} &= \\text{Opening Balance} \\times \\text{Monthly Interest Rate} \\\\ \\text{Principal Repaid} &= \\text{EMI} - \\text{Interest} \\\\ \\text{Closing Balance} &= \\text{Opening Balance} - \\text{Principal Repaid} \\end{aligned}'
+};
+
+const EXPLAIN_PLACEHOLDER = {
+  fv: 'Calculate to see what this result means in plain terms.',
+  pv: 'Calculate to see what this result means in plain terms.',
+  si: 'Calculate to see what this result means in plain terms.',
+  ci: 'Calculate to see what this result means in plain terms.',
+  emi: 'Calculate to see what this result means in plain terms.',
+  amort: 'Generate the schedule to see what this result means in plain terms.',
+  scenario: 'Compare to see what this result means in plain terms.'
+};
+
+function renderFormula(id, latex){
+  const el = document.getElementById(id);
+  if(!el || typeof katex === 'undefined') return;
+  katex.render(latex, el, { throwOnError: false, displayMode: true });
+}
+
+function freqLabel(n){
+  return { 1: 'annually', 2: 'semi-annually', 4: 'quarterly', 12: 'monthly', 365: 'daily' }[n] || `${n} times a year`;
+}
+
+function updateCIFormula(){
+  const freqSelect = document.getElementById('ci-freq');
+  const n = Number(freqSelect.value);
+  const formula = n === 1 ? FORMULAS.ciAnnual : FORMULAS.ciGeneral;
+  renderFormula('ci-formula', formula);
+  renderFormula('ci-explain-formula', formula);
+  document.getElementById('ci-formula-note').textContent = n === 1
+    ? 'Simplified for annual compounding (n = 1)'
+    : 'n = compounding periods per year, t = time in years';
+  document.getElementById('ci-explain-n').innerHTML =
+    `<strong>n</strong> &mdash; Compounding Frequency (n = ${n} for ${freqSelect.selectedOptions[0].text})`;
+}
+
+document.getElementById('ci-freq').addEventListener('change', updateCIFormula);
+
+renderFormula('fv-formula', FORMULAS.fv);
+renderFormula('pv-formula', FORMULAS.pv);
+renderFormula('si-formula', FORMULAS.si);
+renderFormula('emi-formula', FORMULAS.emi);
+renderFormula('amort-formula', FORMULAS.amort);
+renderFormula('sc-formula', FORMULAS.emi);
+renderFormula('fv-explain-formula', FORMULAS.fv);
+renderFormula('pv-explain-formula', FORMULAS.pv);
+renderFormula('si-explain-formula', FORMULAS.si);
+renderFormula('emi-explain-formula', FORMULAS.emi);
+renderFormula('sc-explain-formula', FORMULAS.emi);
+updateCIFormula();
+</script>
+</body>
+</html>
