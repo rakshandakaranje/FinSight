@@ -542,6 +542,7 @@
           <div class="eyebrow">Calculator 1</div>
           <h2>Future Value Calculator</h2>
           <div class="formula" id="fv-formula"></div>
+          <span class="formula-note" id="fv-formula-note"></span>
         </div>
         <div class="calc-layout">
           <div class="panel">
@@ -550,6 +551,17 @@
               Investment Details
             </div>
             <div class="field-grid">
+              <div class="field">
+                <label for="fv-type">Calculation Type</label>
+                <select id="fv-type" onchange="updateFVType()">
+                  <option value="lump" selected>Single Lump Sum</option>
+                  <option value="ordinary">Ordinary Annuity</option>
+                  <option value="due">Annuity Due</option>
+                </select>
+                <span class="err"></span>
+              </div>
+            </div>
+            <div class="field-grid" id="fv-lump-fields">
               <div class="field">
                 <label for="fv-principal">Principal Amount</label>
                 <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="fv-principal" placeholder="100000" min="0" step="any"></div>
@@ -564,6 +576,23 @@
                 <label for="fv-time">Time Period (Years)</label>
                 <div class="input-wrap"><input type="number" id="fv-time" placeholder="5" min="0" step="any"></div>
                 <span class="err" id="fv-time-err"></span>
+              </div>
+            </div>
+            <div class="field-grid hidden" id="fv-annuity-fields">
+              <div class="field">
+                <label for="fv-pmt">Payment per Period (PMT)</label>
+                <div class="input-wrap money"><span class="adorn">₹</span><input type="number" id="fv-pmt" placeholder="10000" min="0" step="any"></div>
+                <span class="err" id="fv-pmt-err"></span>
+              </div>
+              <div class="field">
+                <label for="fv-period-rate">Interest Rate per Period</label>
+                <div class="input-wrap percent"><input type="number" id="fv-period-rate" placeholder="5" min="0" step="any"><span class="adorn suffix">%</span></div>
+                <span class="err" id="fv-period-rate-err"></span>
+              </div>
+              <div class="field">
+                <label for="fv-periods">Number of Periods</label>
+                <div class="input-wrap"><input type="number" id="fv-periods" placeholder="10" min="1" step="1"></div>
+                <span class="err" id="fv-periods-err"></span>
               </div>
             </div>
             <div class="actions">
@@ -594,16 +623,16 @@
           <div class="explain-grid">
             <div class="explain-col">
               <div class="explain-label">What are we calculating?</div>
-              <p class="explain-text">How much a lump sum invested today will grow to after earning a fixed annual return over time.</p>
+              <p class="explain-text" id="fv-explain-what">How much a lump sum invested today will grow to after earning a fixed annual return over time.</p>
               <div class="explain-label">Formula Used</div>
               <div class="formula explain-formula" id="fv-explain-formula"></div>
             </div>
             <div class="explain-col">
               <div class="explain-label">Where</div>
               <ul class="where-list">
-                <li><strong>P</strong> &mdash; Principal / Initial Amount</li>
-                <li><strong>r</strong> &mdash; Annual Interest Rate</li>
-                <li><strong>t</strong> &mdash; Time Period (Years)</li>
+                <li id="fv-explain-p"><strong>P</strong> &mdash; Principal / Initial Amount</li>
+                <li id="fv-explain-r"><strong>r</strong> &mdash; Annual Interest Rate</li>
+                <li id="fv-explain-t"><strong>t</strong> &mdash; Time Period (Years)</li>
                 <li><strong>FV</strong> &mdash; Future Value (the result)</li>
               </ul>
             </div>
@@ -1188,20 +1217,50 @@ document.getElementById('tabs').addEventListener('click', (e) => {
 
 /* ---------- 1. Future Value ---------- */
 function calcFV(){
-  const p = readNumber('fv-principal', {label:'Principal', allowZero:false, min:0});
-  const r = readNumber('fv-rate', {label:'Interest rate', min:0, max:1000});
-  const t = readNumber('fv-time', {label:'Time period', min:0, max:200});
-  if(p === null || r === null || t === null){
+  const type = document.getElementById('fv-type').value;
+  let fv;
+  let contribution;
+  let summary;
+
+  if(type === 'lump'){
+    const p = readNumber('fv-principal', {label:'Principal', allowZero:false, min:0});
+    const r = readNumber('fv-rate', {label:'Interest rate', min:0, max:1000});
+    const t = readNumber('fv-time', {label:'Time period', min:0, max:200});
+    if(p === null || r === null || t === null){
+      document.getElementById('fv-results').classList.add('hidden');
+      document.getElementById('fv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.fv;
+      return;
+    }
+    fv = p * Math.pow(1 + r/100, t);
+    contribution = p;
+    summary = `${money(p)} invested today grows to ${money(fv)} after ${t} year(s) at ${r}% annual return.`;
+  } else {
+    const pmt = readNumber('fv-pmt', {label:'Payment per period', allowZero:false, min:0});
+    const r = readNumber('fv-period-rate', {label:'Interest rate per period', min:0, max:1000});
+    const n = readNumber('fv-periods', {label:'Number of periods', allowZero:false, min:0, max:1200, integer:true});
+    if(pmt === null || r === null || n === null){
+      document.getElementById('fv-results').classList.add('hidden');
+      document.getElementById('fv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.fv;
+      return;
+    }
+    const periodRate = r / 100;
+    const annuityFactor = periodRate === 0
+      ? n
+      : (Math.pow(1 + periodRate, n) - 1) / periodRate;
+    fv = pmt * annuityFactor * (type === 'due' ? (1 + periodRate) : 1);
+    contribution = pmt * n;
+    summary = `${money(pmt)} paid at the ${type === 'due' ? 'beginning' : 'end'} of each period grows to ${money(fv)} over ${n} period(s) at ${r}% per-period interest.`;
+  }
+
+  if(fv === null){
     document.getElementById('fv-results').classList.add('hidden');
     document.getElementById('fv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.fv;
     return;
   }
-  const fv = p * Math.pow(1 + r/100, t);
   document.getElementById('fv-out-fv').textContent = money(fv);
-  document.getElementById('fv-out-growth').textContent = money(fv - p);
+  document.getElementById('fv-out-growth').textContent = money(fv - contribution);
   document.getElementById('fv-results').classList.remove('hidden');
-  document.getElementById('fv-explain-simple').textContent =
-    `${money(p)} invested today grows to ${money(fv)} after ${t} year(s) at ${r}% annual return.`;
+  document.getElementById('fv-explain-simple').textContent = summary;
 }
 
 /* ---------- 2. Present Value ---------- */
@@ -1392,7 +1451,9 @@ function calcScenario(){
 
 /* ---------- formula rendering (KaTeX) ---------- */
 const FORMULAS = {
-  fv: 'FV = P\\left(1+\\dfrac{r}{100}\\right)^{t}',
+  fvLump: 'FV = P\\left(1+\\dfrac{r}{100}\\right)^{t}',
+  fvOrdinary: 'FV = PMT \\times \\dfrac{\\left(1+\\dfrac{r}{100}\\right)^{n}-1}{\\dfrac{r}{100}}',
+  fvDue: 'FV_{Due} = PMT \\times \\dfrac{\\left(1+\\dfrac{r}{100}\\right)^{n}-1}{\\dfrac{r}{100}} \\times \\left(1+\\dfrac{r}{100}\\right)',
   pv: 'PV = \\dfrac{FV}{\\left(1+\\dfrac{r}{100}\\right)^{t}}',
   si: 'SI = \\dfrac{P \\times r \\times t}{100}',
   ciGeneral: 'A = P\\left(1+\\dfrac{r}{n}\\right)^{nt}',
@@ -1434,20 +1495,51 @@ function updateCIFormula(){
     `<strong>n</strong> &mdash; Compounding Frequency (n = ${n} for ${freqSelect.selectedOptions[0].text})`;
 }
 
+function updateFVType(){
+  const type = document.getElementById('fv-type').value;
+  const isLump = type === 'lump';
+  document.getElementById('fv-lump-fields').classList.toggle('hidden', !isLump);
+  document.getElementById('fv-annuity-fields').classList.toggle('hidden', isLump);
+
+  const formula = isLump ? FORMULAS.fvLump : type === 'due' ? FORMULAS.fvDue : FORMULAS.fvOrdinary;
+  renderFormula('fv-formula', formula);
+  renderFormula('fv-explain-formula', formula);
+  clearErrors('fv');
+  document.getElementById('fv-results').classList.add('hidden');
+  document.getElementById('fv-explain-simple').textContent = EXPLAIN_PLACEHOLDER.fv;
+
+  document.getElementById('fv-formula-note').textContent = isLump
+    ? 'r = annual interest rate, t = time in years'
+    : `r = interest rate per period; n = number of periods; at 0% interest, FV = PMT × n${type === 'due' ? ' for an annuity due as well' : ''}`;
+  document.getElementById('fv-explain-what').textContent = isLump
+    ? 'How much a lump sum invested today will grow to after earning a fixed annual return over time.'
+    : type === 'due'
+      ? 'How much equal payments made at the beginning of each period will grow to over time.'
+      : 'How much equal payments made at the end of each period will grow to over time.';
+  document.getElementById('fv-explain-p').innerHTML = isLump
+    ? '<strong>P</strong> &mdash; Principal / Initial Amount'
+    : '<strong>PMT</strong> &mdash; Payment per Period';
+  document.getElementById('fv-explain-r').innerHTML = isLump
+    ? '<strong>r</strong> &mdash; Annual Interest Rate'
+    : '<strong>r</strong> &mdash; Interest Rate per Period';
+  document.getElementById('fv-explain-t').innerHTML = isLump
+    ? '<strong>t</strong> &mdash; Time Period (Years)'
+    : '<strong>n</strong> &mdash; Number of Periods';
+}
+
 document.getElementById('ci-freq').addEventListener('change', updateCIFormula);
 
-renderFormula('fv-formula', FORMULAS.fv);
 renderFormula('pv-formula', FORMULAS.pv);
 renderFormula('si-formula', FORMULAS.si);
 renderFormula('emi-formula', FORMULAS.emi);
 renderFormula('amort-formula', FORMULAS.amort);
 renderFormula('sc-formula', FORMULAS.emi);
-renderFormula('fv-explain-formula', FORMULAS.fv);
 renderFormula('pv-explain-formula', FORMULAS.pv);
 renderFormula('si-explain-formula', FORMULAS.si);
 renderFormula('emi-explain-formula', FORMULAS.emi);
 renderFormula('sc-explain-formula', FORMULAS.emi);
 updateCIFormula();
+updateFVType();
 </script>
 </body>
 </html>
