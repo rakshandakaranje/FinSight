@@ -1,0 +1,149 @@
+/* =====================================================================
+   FinSight — styles for the Financial Management modules
+   Builds on the variables and components defined in index.html.
+   ===================================================================== */
+
+/* ---------- Sidebar groups ---------- */
+nav.tabs .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:6px;}
+nav.tabs .nav-group + .nav-group{border-top:1px solid rgba(255,255,255,.06);padding-top:6px;}
+nav.tabs button.nav-group-toggle{
+  justify-content:space-between;
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text-faint);font-weight:700;
+  padding:9px 10px;border-radius:8px;
+}
+nav.tabs button.nav-group-toggle:hover{background:rgba(255,255,255,.04);color:#fff;}
+nav.tabs button.nav-group-toggle svg{width:14px;height:14px;transition:transform .15s ease;}
+nav.tabs .nav-group:not(.open) .nav-group-toggle svg{transform:rotate(-90deg);}
+nav.tabs .nav-group-items{display:flex;flex-direction:column;gap:2px;}
+nav.tabs .nav-group:not(.open) .nav-group-items{display:none;}
+nav.tabs .nav-group-items button{padding:9px 12px;font-size:.86rem;}
+
+/* ---------- Section layout ---------- */
+.fm-intro{margin:4px 0 14px;color:var(--text-dim);font-size:.92rem;line-height:1.55;max-width:860px;}
+.panel.fm-block{margin-top:22px;}
+.fm-guide-panel .table-wrap{margin-top:0;max-height:none;}
+.fm-table-note{margin:0 0 4px;color:var(--text-dim);font-size:.82rem;}
+.fm-help{display:block;color:var(--text-faint);font-size:.74rem;line-height:1.4;}
+.fm-dim{color:var(--text-faint);font-weight:600;font-size:.78em;}
+.input-wrap.fm-unit input{padding-right:60px;}
+
+.fm-subcard{
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:18px 18px 4px;margin-top:18px;background:var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+.fm-subcard-title{
+  font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--accent-dark);margin:0 0 14px;
+}
+.fm-subcard .field-grid + .field-grid,
+.fm-block .field-grid + .field-grid,
+.fm-cfw{margin-top:16px;}
+.fm-subcard > .fm-help{margin:-4px 0 14px;}
+
+/* segmented controls with longer labels */
+.segmented.fm-segmented{height:auto;flex-wrap:wrap;border-radius:14px;align-self:flex-start;}
+.fm-segmented .segmented-option span{padding:8px 14px;}
+.segmented-option input:disabled + span{opacity:.4;cursor:not-allowed;}
+.fm-seg-field{grid-column:span 2;}
+@media (max-width:640px){ .fm-seg-field{grid-column:auto;} }
+
+/* ---------- Cash-flow widget ---------- */
+.fm-cf-note{margin-top:10px;font-size:.8rem;color:var(--accent-dark);font-weight:600;}
+.fm-cf-note:empty{display:none;}
+.fm-cf-gridwrap{margin-top:18px;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;background:var(--surface-2);}
+.fm-cf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.fm-cf-head > span{font-size:.78rem;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;}
+.fm-cf-btns{display:flex;gap:8px;}
+button.secondary.fm-mini{padding:7px 12px;font-size:.8rem;}
+.fm-cf-tr{display:grid;gap:12px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--border);}
+.fm-cf-tr:last-child{border-bottom:none;}
+.fm-cf-th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-faint);padding-top:0;}
+.fm-cf-year{font-weight:800;font-size:.85rem;color:var(--text);padding-top:11px;}
+.fm-cf-cell .input-wrap input{background:var(--surface);}
+.fm-cf-cell .err{min-height:0;}
+
+/* ---------- Output ---------- */
+.fm-empty p{max-width:420px;}
+.fm-results .summary-row .result-tile .value{white-space:normal;font-size:1.2rem;}
+.fm-results .summary-row .result-tile.highlight .value{font-size:1.45rem;}
+.fm-tile-sub{font-size:.78rem;color:var(--text-dim);font-weight:600;}
+
+.fm-alert{border-radius:var(--radius-md);padding:13px 16px;font-size:.86rem;line-height:1.55;margin-bottom:14px;border:1px solid;}
+.fm-alert.error{background:var(--danger-soft);color:#a3192b;border-color:rgba(224,56,76,.25);}
+.fm-alert.warn{background:#fff6e6;color:#8a5300;border-color:rgba(194,118,10,.25);}
+.fm-alert.info{background:var(--accent-soft);color:var(--accent-dark);border-color:rgba(47,111,237,.16);}
+.fm-convention{margin:16px 0 0;font-size:.8rem;}
+
+.fm-decision{
+  margin-top:16px;padding:14px 16px;border-radius:var(--radius-md);
+  display:flex;gap:12px;align-items:center;font-weight:600;font-size:.9rem;line-height:1.45;border:1px solid;
+}
+.fm-decision .tag{padding:4px 12px;border-radius:999px;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;flex-shrink:0;}
+.fm-decision.accept{background:var(--success-soft);color:#08704e;border-color:rgba(14,164,114,.22);}
+.fm-decision.accept .tag{background:var(--success);}
+.fm-decision.reject{background:var(--danger-soft);color:#a3192b;border-color:rgba(224,56,76,.25);}
+.fm-decision.reject .tag{background:var(--danger);}
+.fm-decision.indiff{background:#fff6e6;color:#8a5300;border-color:rgba(194,118,10,.25);}
+.fm-decision.indiff .tag{background:var(--warn);}
+
+/* Steps */
+.fm-steps{list-style:none;counter-reset:fmstep;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;}
+.fm-steps > li{
+  counter-increment:fmstep;
+  display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;
+  padding:12px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+}
+.fm-steps > li::before{
+  content:counter(fmstep);
+  width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent-dark);
+  font-weight:800;font-size:.76rem;display:flex;align-items:center;justify-content:center;
+}
+.fm-steps > li.fm-step-h{
+  counter-increment:none;display:block;background:none;border:none;padding:10px 2px 0;
+  font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);
+}
+.fm-steps > li.fm-step-h::before{content:none;}
+.fm-step-label{font-size:.8rem;font-weight:700;color:var(--text-dim);line-height:1.4;}
+.fm-step-text{font-size:.86rem;color:var(--text);margin-top:4px;line-height:1.5;}
+.fm-step-math{overflow-x:auto;overflow-y:hidden;}
+.fm-step-math .katex-display{margin:6px 0 2px;}
+.fm-step-math .katex-display > .katex{text-align:left;}
+
+/* Tables */
+.fm-table tbody tr.fm-hl td{background:#fff5d6;font-weight:700;}
+.fm-table tbody tr.fm-sec-row td{
+  text-align:left !important;background:var(--surface-2);font-weight:800;color:var(--accent-dark);
+  font-size:.75rem;text-transform:uppercase;letter-spacing:.4px;
+}
+.fm-table tbody tr.fm-grand td{background:var(--accent-soft);font-size:.92rem;}
+.fm-left-first th:first-child,.fm-left-first td:first-child,
+.fm-left-2 th:nth-child(-n+2),.fm-left-2 td:nth-child(-n+2){text-align:left;}
+.fm-guide-table th,.fm-guide-table td{text-align:left !important;vertical-align:top;}
+.fm-guide-table td:first-child{white-space:nowrap;}
+.fm-guide-table tbody tr:hover{background:inherit;}
+.fm-meaning{margin-top:0;}
+
+/* ---------- Responsive ---------- */
+@media (max-width:800px){
+  nav.tabs{flex:1 1 100%;flex-direction:column;flex-wrap:nowrap;width:100%;padding:0 12px 14px;}
+  nav.tabs .nav-group-items{flex-direction:row;flex-wrap:wrap;gap:4px;}
+  nav.tabs .nav-group-items button{width:auto;padding:8px 10px;}
+  nav.tabs button.nav-group-toggle{width:100%;}
+  .fm-decision{flex-direction:column;align-items:flex-start;}
+}
+@media (max-width:520px){
+  .fm-cf-tr{grid-template-columns:64px minmax(0,1fr) !important;}
+  .fm-cf-th{display:none;}
+}
+
+/* ---------- WACC capital sources ---------- */
+.fm-src-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.fm-src-head .fm-subcard-title{margin-top:6px;}
+.fm-src-add{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px;}
+.fm-src-add .field{min-width:240px;margin:0;}
+.fm-src-add > button{margin-bottom:2px;}
+.fm-src-add > .err{flex-basis:100%;}
+.fm-src input[type="text"]{width:100%;}

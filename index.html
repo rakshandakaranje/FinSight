@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinSight | TVM Calculator</title>
+<title>FinSight | Financial Management Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f6fed'/%3E%3Cpath d='M6 16l4-5 3 3 5-7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex/dist/katex.min.css">
 <style>
@@ -474,6 +474,7 @@
     .status-pill span.long{display:none;}
   }
 </style>
+<link rel="stylesheet" href="css/finance.css">
 </head>
 <body>
 
@@ -485,12 +486,15 @@
       <div class="brand-mark">₹</div>
       <div>
         <div class="brand-name">FinSight</div>
-        <div class="brand-sub">TVM Suite</div>
+        <div class="brand-sub">Financial Management</div>
       </div>
     </div>
 
     <nav class="tabs" id="tabs">
-      <div class="nav-heading">Calculators</div>
+      <!-- A. Time Value of Money (existing calculators) -->
+      <div class="nav-group open" data-title="Time Value of Money">
+        <button type="button" class="nav-group-toggle" data-group-toggle aria-expanded="true"><span>Time Value of Money</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-group-items">
       <button data-tab="fv" class="active">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="15 6 21 6 21 12"></polyline></svg>
         <span>Future Value</span>
@@ -519,18 +523,102 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"></line><line x1="12" y1="20" x2="12" y2="8"></line><line x1="18" y1="20" x2="18" y2="4"></line></svg>
         <span>Scenario Analysis</span>
       </button>
+        </div>
+      </div>
+      <!-- B. Estimation of Cost of Capital -->
+      <div class="nav-group open" data-title="Cost of Capital">
+        <button type="button" class="nav-group-toggle" data-group-toggle aria-expanded="true"><span>Cost of Capital</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-group-items">
+          <button data-tab="ke">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+            <span>Cost of Equity</span>
+          </button>
+          <button data-tab="kp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+            <span>Cost of Preference Capital</span>
+          </button>
+          <button data-tab="kdb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+            <span>Cost of Debt – Before Tax</span>
+          </button>
+          <button data-tab="kda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+            <span>Cost of Debt – After Tax</span>
+          </button>
+          <button data-tab="wacc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+            <span>WACC</span>
+          </button>
+        </div>
+      </div>
+      <!-- C. Capital Budgeting -->
+      <div class="nav-group open" data-title="Capital Budgeting">
+        <button type="button" class="nav-group-toggle" data-group-toggle aria-expanded="true"><span>Capital Budgeting</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-group-items">
+          <button data-tab="pbp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Payback Period (PBP)</span>
+          </button>
+          <button data-tab="arr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+            <span>Accounting Rate of Return</span>
+          </button>
+          <button data-tab="dpp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Discounted Payback Period</span>
+          </button>
+          <button data-tab="npv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="15 6 21 6 21 12"></polyline></svg>
+            <span>Net Present Value (NPV)</span>
+          </button>
+          <button data-tab="pi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            <span>Profitability Index (PI)</span>
+          </button>
+          <button data-tab="irr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            <span>Internal Rate of Return</span>
+          </button>
+        </div>
+      </div>
+      <!-- D. Working Capital Estimation -->
+      <div class="nav-group open" data-title="Working Capital">
+        <button type="button" class="nav-group-toggle" data-group-toggle aria-expanded="true"><span>Working Capital</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-group-items">
+          <button data-tab="ihp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            <span>Inventory Holding Period</span>
+          </button>
+          <button data-tab="dcp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><line x1="12" y1="18" x2="12" y2="4"></line><line x1="5" y1="21" x2="19" y2="21"></line></svg>
+            <span>Debtors Collection Period</span>
+          </button>
+          <button data-tab="cpp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 9 12 4 7 9"></polyline><line x1="12" y1="4" x2="12" y2="18"></line><line x1="5" y1="21" x2="19" y2="21"></line></svg>
+            <span>Creditors Payment Period</span>
+          </button>
+          <button data-tab="oc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <span>Operating Cycle</span>
+          </button>
+          <button data-tab="wcr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"></rect><path d="M16 13h2"></path><path d="M2 10h20"></path></svg>
+            <span>Working Capital Requirement</span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <div class="sidebar-footer">
       <strong>Financial Services Assistant</strong>
-      Time Value of Money Module &middot; v1.0
+      TVM &middot; Cost of Capital &middot; Capital Budgeting &middot; Working Capital &middot; v2.0
     </div>
   </aside>
 
   <!-- ============ MAIN AREA ============ -->
   <div class="main-area">
     <header class="topbar">
-      <div class="topbar-title">FinSight <span>/ Time Value of Money Calculator</span></div>
+      <div class="topbar-title">FinSight <span id="topbar-sub">/ Time Value of Money Calculator</span></div>
       <div class="status-pill"><span class="dot"></span><span class="long">All systems</span> Ready</div>
     </header>
 
@@ -1147,7 +1235,7 @@
 
     </main>
 
-    <footer>Time Value of Money Calculator &mdash; built for the Financial Services Assistance Application</footer>
+    <footer>FinSight Financial Management Dashboard &mdash; built for the Financial Services Assistance Application</footer>
   </div>
 </div>
 
@@ -1541,5 +1629,7 @@ renderFormula('sc-explain-formula', FORMULAS.emi);
 updateCIFormula();
 updateFVType();
 </script>
+<!-- Financial Management modules: Cost of Capital, Capital Budgeting, Working Capital -->
+<script src="js/finance.js"></script>
 </body>
 </html>
